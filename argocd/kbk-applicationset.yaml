@@ -5,6 +5,10 @@ metadata:
   namespace: argocd
 spec:
   # Use the List generator to define each environment.
+  # All three run the Python KBK (the kbk pack of bubthegreat/rom24) from that
+  # repo's k8s/kbk/overlays. The C server's volumes stay in each namespace.
+  # To go back to the C server: repoURL kbk.git, path k8s/overlays/{{overlay}},
+  # overlay prod | kbk-staging | dev.
   # revision controls which git ref each environment renders from —
   # point staging/dev at a feature branch to validate it before it
   # reaches prod, then set them back to HEAD after merging.
@@ -18,14 +22,14 @@ spec:
             revision: HEAD
           - environment: staging
             namespace: kbk-staging
-            overlay: kbk-staging
+            overlay: staging
             telnetPort: "8988"
-            revision: claude/prod-staging-db-issues-dnrzm6
+            revision: HEAD
           - environment: dev
             namespace: kbk-dev
             overlay: dev
             telnetPort: "8987"
-            revision: claude/prod-staging-db-issues-dnrzm6
+            revision: HEAD
   
   template:
     metadata:
@@ -37,9 +41,9 @@ spec:
       project: default
       
       source:
-        repoURL: https://github.com/bubthegreat/kbk.git
+        repoURL: https://github.com/bubthegreat/rom24.git
         targetRevision: '{{revision}}'
-        path: 'k8s/overlays/{{overlay}}'
+        path: 'k8s/kbk/overlays/{{overlay}}'
       
       destination:
         server: https://kubernetes.default.svc
